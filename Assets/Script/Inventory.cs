@@ -4,16 +4,19 @@ using System.Collections.Generic;
 
 public class Inventory : MonoBehaviour
 {
-
-    public Dictionary<string, int> items = new Dictionary<string, int>();
+    static Dictionary<string, int> saved = new Dictionary<string, int>();
+    public Dictionary<string, int> items => saved;
     bool showUI;
-    public string[] startingItems = { "Sword", "Book" };
+    public string[] startingItems = { "Sword" };
 
     void Start()
     {
         foreach (string item in startingItems)
-            AddItem(item);
+            if (!items.ContainsKey(item)) AddItem(item);   // only if not already owned
+
+        Debug.Log("Inventory on load: " + string.Join(", ", items.Keys));
     }
+
     public void AddItem(string itemName, int amount = 1)
     {
         if (items.ContainsKey(itemName)) items[itemName] += amount;
@@ -44,5 +47,12 @@ public class Inventory : MonoBehaviour
             GUI.Label(new Rect(30, y, 180, 25), $"{item.Key} x{item.Value}");
             y += 25;
         }
+    }
+
+    public int TotalItems()
+    {
+        int total = 0;
+        foreach (var count in items.Values) total += count;
+        return total;
     }
 }

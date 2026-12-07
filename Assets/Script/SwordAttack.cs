@@ -72,6 +72,9 @@ public class SwordAttack : MonoBehaviour
         {
             var enemy = hit.collider.GetComponentInParent<EnemyHealth>();
             if (enemy != null) enemy.TakeDamage(damage);
+
+            var vase = hit.collider.GetComponentInParent<Vase>();
+            if (vase != null) vase.Break();
         }
     }
 }

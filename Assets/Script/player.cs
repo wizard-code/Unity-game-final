@@ -8,13 +8,10 @@ public class PlayerController : MonoBehaviour
     public float speed = 5f;
     public float lookSpeed = 0.1f;
     public float gravity = -20f;
-
     public float jumpHeight = 1.5f;
-
     public float dashSpeed = 20f;
     public float dashTime = 0.15f;
     public float dashCooldown = 1f;
-
     CharacterController cc;
     float yVel;
     float pitch;
@@ -30,6 +27,7 @@ public class PlayerController : MonoBehaviour
 
     void Update()
     {
+        if (DialogBox.IsOpen) return;
         // Look
         Vector2 look = Mouse.current.delta.ReadValue() * lookSpeed;
         transform.Rotate(0, look.x, 0);
