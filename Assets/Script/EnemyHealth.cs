@@ -3,21 +3,15 @@ using UnityEngine;
 public class EnemyHealth : MonoBehaviour
 {
     public int health = 30;
-    bool dead;
+    public Win win;   // drag the Win object in on the Evil Wizard only
 
     public void TakeDamage(int amount)
     {
-        if (dead) return;
-
         health -= amount;
-        if (health <= 0)
-        {
-            dead = true;
+        if (health > 0) return;
 
-            PlayerHealth ph = FindFirstObjectByType<PlayerHealth>();
-            if (ph != null) ph.OnEnemyKilled();
-
-            Destroy(gameObject);
-        }
+        GameObject.FindWithTag("Player").GetComponent<PlayerHealth>().OnEnemyKilled();
+        if (win != null) win.Defeated();
+        Destroy(gameObject);
     }
 }

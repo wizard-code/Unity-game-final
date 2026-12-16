@@ -18,6 +18,7 @@ public class NPCTalk : MonoBehaviour
     void OnDone()
     {
         if (bookToGive == null) return;
+        Inventory.saved["Fireball Book"] = 1;   // save first
         bookToGive.Unlock();
         dialogBox.Show("", new[] { "You got the Fireball Book! Press 2 to equip, then click to cast." });
     }

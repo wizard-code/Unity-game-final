@@ -5,43 +5,36 @@ using TMPro;
 
 public class PlayerHealth : MonoBehaviour
 {
-    public int maxHealth = 100;
-    public int health = 100;
-    public int lives = 3;
-    public int level = 1;
-    public int kills = 0;
-    public int killsPerLevel = 3;
-    public int hpPerLevel = 10;
+    // static = carried over to the next floor (scene)
+    public static int maxHealth = 100, health = 100, lives = 3, level = 1, kills = 0;
+    public int killsPerLevel = 3, hpPerLevel = 10;
 
-    public TMP_Text livesText;
+    public TMP_Text livesText, dialogText;
     public Slider healthBar;
-    public GameObject gameOverUI;
-    public GameObject dialogBox;
-    public TMP_Text dialogText;
+    public GameObject gameOverUI, dialogBox;
 
-    // saved between scenes
-    static bool hasSave;
-    static int sMax, sHealth, sLives, sLevel, sKills;
-
-    CharacterController cc;
+    Rigidbody rb;
     Vector3 spawn;
+    float hideAt;
+
+    void Awake() { rb = GetComponent<Rigidbody>(); }
 
     void Start()
     {
         Time.timeScale = 1f;
-        cc = GetComponent<CharacterController>();
         spawn = transform.position;
-
-        if (hasSave) { maxHealth = sMax; health = sHealth; lives = sLives; level = sLevel; kills = sKills; }
-        else health = maxHealth;
-
-        if (gameOverUI != null) gameOverUI.SetActive(false);
+        gameOverUI.SetActive(false);
         UpdateUI();
+    }
+
+    void Update()
+    {
+        if (hideAt > 0 && Time.time >= hideAt) { dialogBox.SetActive(false); hideAt = 0; }
     }
 
     public void TakeDamage(int amount)
     {
-        health = Mathf.Max(0, health - amount);
+        health -= amount;
         if (health <= 0) LoseLife();
         UpdateUI();
     }
@@ -51,18 +44,15 @@ public class PlayerHealth : MonoBehaviour
         lives--;
         if (lives <= 0)
         {
-            lives = 0;
-            if (gameOverUI != null) gameOverUI.SetActive(true);
+            gameOverUI.SetActive(true);
             Time.timeScale = 0f;
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
             return;
         }
-
         health = maxHealth;
-        cc.enabled = false;            // needed to teleport a CharacterController
+        rb.linearVelocity = Vector3.zero;   // stop momentum, then respawn
         transform.position = spawn;
-        cc.enabled = true;
     }
 
     public void OnEnemyKilled()
@@ -74,35 +64,23 @@ public class PlayerHealth : MonoBehaviour
             level++;
             maxHealth += hpPerLevel;
             health = maxHealth;
-            ShowMessage("Level up! Level " + level);
+            dialogText.text = "Level up! Level " + level;
+            dialogBox.SetActive(true);
+            hideAt = Time.time + 3f;
         }
         UpdateUI();
     }
 
-    void ShowMessage(string msg)
-    {
-        if (dialogBox == null) return;
-        dialogText.text = msg;
-        dialogBox.SetActive(true);
-        CancelInvoke(nameof(HideMessage));
-        Invoke(nameof(HideMessage), 3f);
-    }
-
-    void HideMessage() { dialogBox.SetActive(false); }
-
     void UpdateUI()
     {
-        hasSave = true;
-        sMax = maxHealth; sHealth = health; sLives = lives; sLevel = level; sKills = kills;
-
-        if (livesText != null) livesText.text = "Lives: " + lives;
-        if (healthBar != null) { healthBar.maxValue = maxHealth; healthBar.value = health; }
+        livesText.text = "Lives: " + lives;
+        healthBar.maxValue = maxHealth;
+        healthBar.value = health;
     }
 
     public void Restart()
     {
-        hasSave = false;
-        Time.timeScale = 1f;
+        maxHealth = 100; health = 100; lives = 3; level = 1; kills = 0;
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 }

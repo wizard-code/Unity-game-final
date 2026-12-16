@@ -1,8 +1,11 @@
 using UnityEngine;
 
+// Add a NavMesh Obstacle (Carve ticked) to the vase in the Inspector
 public class Vase : MonoBehaviour
 {
-    public GameObject key;   // the key inside, disabled at start
+    public GameObject key;   // the key inside
+
+    void Awake() { if (key != null) key.SetActive(false); }
 
     public void Break()
     {
